@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RestHour Bahrain | ريست هاور البحرين</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* ── Brand palette extracted from logo ───────────
+           Logo: slate blue-grey body, teal/cyan glow edges,
+           hand+moon icon in luminous teal-white gradient,
+           wordmark in dark charcoal (#2c3340)
+        ─────────────────────────────────────────────── */
+        :root {
+            --ink:        #141b27;       /* deep navy-charcoal */
+            --navy:       #1c2a3a;       /* mid navy */
+            --slate:      #2e3f52;       /* logo slate-blue body */
+            --teal:       #3ecfcf;       /* logo teal glow */
+            --teal-soft:  #5ddada;       /* lighter teal */
+            --teal-dim:   rgba(62,207,207,0.14);
+            --teal-border:rgba(62,207,207,0.28);
+            --charcoal:   #2c3340;       /* logo wordmark */
+            --white:      #ffffff;
+            --off-white:  #e8eef4;
+            --glass:      rgba(255,255,255,0.055);
+            --glass-b:    rgba(255,255,255,0.10);
+            --gold:       #c9a84c;       /* kept for BenefitPay accent */
+            --gold-light: #e8c97a;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior:smooth; }
+        body { font-family:'Cairo',sans-serif; background:var(--ink); color:var(--white); overflow-x:hidden; }
+
+        /* grain */
+        body::before {
+            content:''; position:fixed; inset:0; pointer-events:none; z-index:9999;
+            background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+            opacity:0.025;
+        }
+
+        /* ── Lang system ─── */
+        [data-lang="en"] { direction:ltr; }
+        [data-lang="en"] .show-ar { display:none !important; }
+        [data-lang="ar"] .show-en { display:none !important; }
+
+        /* ── Lang toggle ─── */
+        .lang-toggle { display:flex; align-items:center; background:var(--glass); border:1px solid var(--glass-b); border-radius:50px; padding:3px; gap:2px; }
+        .lang-btn { font-size:0.7rem; font-weight:700; padding:0.28rem 0.75rem; border-radius:50px; border:none; background:transparent; color:rgba(255,255,255,0.45); cursor:pointer; transition:background 0.25s,color 0.25s; font-family:'Cairo',sans-serif; }
+        .lang-btn.active { background:linear-gradient(135deg,var(--teal),var(--teal-soft)); color:var(--ink); }
+
+        /* ── Nav ─── */
+        nav {
+            position:fixed; top:0; left:0; right:0; z-index:200;
+            padding:0.85rem 5%; display:flex; justify-content:space-between; align-items:center;
+            background:rgba(20,27,39,0.9); backdrop-filter:blur(18px);
+            border-bottom:1px solid var(--teal-border);
+            gap:1rem;
+        }
+        .nav-logo { display:flex; align-items:center; gap:0.6rem; }
+        .nav-logo img { height:36px; width:auto; filter:drop-shadow(0 0 8px rgba(62,207,207,0.5)); }
+        .nav-wordmark { font-family:'Cairo',sans-serif; font-weight:900; font-size:1.25rem; color:var(--white); letter-spacing:-0.3px; }
+        .nav-wordmark span { color:var(--teal); }
+
+        .nav-links { display:flex; gap:1.4rem; align-items:center; }
+        .nav-links a { text-decoration:none; color:rgba(255,255,255,0.65); font-size:0.84rem; font-weight:600; transition:color 0.3s; }
+        .nav-links a:hover { color:var(--teal); }
+        .nav-right { display:flex; align-items:center; gap:0.75rem; }
+
+        .nav-cta {
+            background:linear-gradient(135deg,var(--teal),var(--teal-soft));
+            color:var(--ink) !important; padding:0.42rem 1.1rem; border-radius:50px;
+            font-weight:800 !important; font-size:0.78rem; text-decoration:none; white-space:nowrap;
+            display:flex; align-items:center; gap:0.45rem;
+            transition:transform 0.2s, box-shadow 0.2s;
+            box-shadow:0 0 16px rgba(62,207,207,0.3);
+        }
+        .nav-cta:hover { transform:translateY(-2px); box-shadow:0 0 28px rgba(62,207,207,0.5); }
+        .bp-mini { width:18px; height:18px; border-radius:4px; flex-shrink:0; }
+
+        /* ── Weather bar ─── */
+        .weather-bar {
+            position:fixed; top:60px; left:0; right:0; z-index:190;
+            background:rgba(20,27,39,0.95); backdrop-filter:blur(14px);
+            border-bottom:1px solid var(--teal-border);
+            padding:0.48rem 5%; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;
+        }
+        .wb-left { display:flex; align-items:center; gap:0.9rem; }
+        .wb-icon { font-size:1.3rem; animation:floatIcon 3s ease-in-out infinite; }
+        @keyframes floatIcon { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-3px)} }
+        .wb-temp { font-family:'Amiri',serif; font-size:1.2rem; color:var(--teal); font-weight:700; }
+        .wb-loc { font-size:0.68rem; color:rgba(255,255,255,0.4); }
+        .wb-div { width:1px; height:24px; background:var(--teal-border); }
+        .wb-days { display:flex; gap:0.45rem; }
+        .wb-day { display:flex; flex-direction:column; align-items:center; background:var(--glass); border:1px solid var(--glass-b); border-radius:8px; padding:0.25rem 0.5rem; gap:1px; }
+        .wb-day .dn { font-size:0.58rem; font-weight:700; color:rgba(255,255,255,0.35); letter-spacing:0.5px; }
+        .wb-day .di { font-size:0.8rem; }
+        .wb-day .dt { font-size:0.68rem; color:var(--teal); font-weight:700; }
+        .wb-cta { font-size:0.68rem; font-weight:700; color:var(--teal); border:1px solid var(--teal-border); padding:0.26rem 0.8rem; border-radius:50px; white-space:nowrap; text-decoration:none; animation:pulseT 2.5s ease-in-out infinite; }
+        @keyframes pulseT { 0%,100%{box-shadow:0 0 0 0 rgba(62,207,207,0)} 50%{box-shadow:0 0 0 5px rgba(62,207,207,0.12)} }
+
+        /* ── Hero ─── */
+        .hero {
+            min-height:100vh; position:relative;
+            display:flex; flex-direction:column; justify-content:center; align-items:center;
+            text-align:center; padding:160px 20px 80px; overflow:hidden;
+        }
+        /* Hero uses lobby image as bg */
+        .hero-bg {
+            position:absolute; inset:0;
+            background:
+                linear-gradient(to bottom, rgba(20,27,39,0.88) 0%, rgba(20,27,39,0.55) 50%, rgba(20,27,39,0.9) 100%),
+                url('lobby.png') center/cover no-repeat;
+        }
+        .hero-ring { position:absolute; border-radius:50%; border:1px solid rgba(62,207,207,0.1); animation:spinR linear infinite; }
+        .ring-1 { width:620px;height:620px;top:50%;left:50%;transform:translate(-50%,-50%);animation-duration:45s; }
+        .ring-2 { width:420px;height:420px;top:50%;left:50%;transform:translate(-50%,-50%);border-color:rgba(62,207,207,0.07);animation-duration:30s;animation-direction:reverse; }
+        .ring-3 { width:220px;height:220px;top:50%;left:50%;transform:translate(-50%,-50%);border-color:rgba(62,207,207,0.14);animation-duration:20s; }
+        @keyframes spinR { from{transform:translate(-50%,-50%) rotate(0)} to{transform:translate(-50%,-50%) rotate(360deg)} }
+        .hero-content { position:relative; z-index:2; max-width:780px; }
+
+        /* logo in hero */
+        .hero-logo-wrap { margin-bottom:1.6rem; animation:fadeUp 0.8s ease both; }
+        .hero-logo-wrap img { height:80px; filter:drop-shadow(0 0 20px rgba(62,207,207,0.6)) drop-shadow(0 0 40px rgba(62,207,207,0.3)); }
+
+        /* weather pill */
+        .hero-wpill { display:inline-flex; align-items:center; gap:0.65rem; background:rgba(20,27,39,0.7); border:1px solid var(--teal-border); border-radius:50px; padding:0.42rem 1rem; margin-bottom:1.3rem; backdrop-filter:blur(12px); animation:fadeUp 0.8s 0.05s ease both; font-size:0.8rem; }
+        .hero-wpill .hw-t { color:var(--teal); font-weight:700; }
+        .hero-wpill .hw-m { color:rgba(255,255,255,0.7); }
+
+        .hero-badge { display:inline-block; font-size:0.7rem; font-weight:700; letter-spacing:2px; color:var(--teal); border:1px solid var(--teal-border); padding:0.3rem 1rem; border-radius:50px; margin-bottom:1.6rem; animation:fadeUp 0.8s 0.1s ease both; text-transform:uppercase; }
+
+        .hero h1 { font-family:'Amiri',serif; font-size:clamp(2.2rem,5vw,4rem); line-height:1.25; margin-bottom:1.2rem; animation:fadeUp 0.8s 0.2s ease both; }
+        [data-lang="en"] .hero h1 { font-family:'Playfair Display',serif; }
+        .hero h1 .accent { color:var(--teal); }
+
+        .hero p { font-size:clamp(1rem,2vw,1.1rem); color:rgba(255,255,255,0.68); line-height:1.85; max-width:560px; margin:0 auto 2.2rem; animation:fadeUp 0.8s 0.3s ease both; }
+
+        .hero-btns { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; animation:fadeUp 0.8s 0.42s ease both; }
+
+        .btn-primary { background:linear-gradient(135deg,var(--teal),var(--teal-soft)); color:var(--ink); padding:0.88rem 2rem; border-radius:50px; text-decoration:none; font-weight:800; font-size:0.9rem; transition:transform 0.25s,box-shadow 0.25s; box-shadow:0 4px 20px rgba(62,207,207,0.3); display:flex; align-items:center; gap:0.6rem; }
+        .btn-primary:hover { transform:translateY(-3px); box-shadow:0 12px 32px rgba(62,207,207,0.5); }
+        .btn-ghost { border:1px solid var(--teal-border); color:var(--white); padding:0.88rem 2rem; border-radius:50px; text-decoration:none; font-weight:600; font-size:0.9rem; backdrop-filter:blur(8px); background:rgba(62,207,207,0.05); transition:border-color 0.25s,background 0.25s; }
+        .btn-ghost:hover { border-color:var(--teal); background:rgba(62,207,207,0.1); }
+
+        .bp-svg { flex-shrink:0; border-radius:6px; }
+        .scroll-hint { position:absolute; bottom:2.2rem; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:0.5rem; opacity:0.35; animation:fadeUp 1s 1s ease both; }
+        .scroll-hint span { font-size:0.65rem; letter-spacing:2px; color:var(--teal); }
+        .scroll-line { width:1px; height:36px; background:linear-gradient(to bottom,var(--teal),transparent); animation:scrollP 1.8s ease-in-out infinite; }
+        @keyframes scrollP { 0%,100%{opacity:0.2} 50%{opacity:1} }
+
+        /* ── Stats ─── */
+        .stats-strip { background:var(--navy); border-top:1px solid var(--teal-border); border-bottom:1px solid var(--teal-border); padding:1.7rem 8%; display:grid; grid-template-columns:repeat(4,1fr); text-align:center; gap:1rem; }
+        .stat-num { font-family:'Amiri',serif; font-size:2.2rem; color:var(--teal); display:block; line-height:1; }
+        .stat-label { font-size:0.74rem; color:rgba(255,255,255,0.45); margin-top:0.3rem; }
+
+        /* ── Payment strip ─── */
+        .payment-strip { padding:38px 8% 0; display:flex; align-items:center; justify-content:center; gap:1.3rem; flex-wrap:wrap; }
+        .pay-label { font-size:0.72rem; color:rgba(255,255,255,0.36); letter-spacing:1px; font-weight:600; }
+        .pay-methods { display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap; }
+        .pay-chip { display:flex; align-items:center; gap:0.42rem; background:var(--glass); border:1px solid var(--glass-b); border-radius:50px; padding:0.33rem 0.85rem; font-size:0.73rem; font-weight:600; color:rgba(255,255,255,0.65); }
+        .pay-chip.primary-pay { border-color:var(--teal-border); background:var(--teal-dim); color:var(--white); }
+
+        /* ── Weather marketing ─── */
+        .weather-mkt {
+            margin:46px 8% 0;
+            background:linear-gradient(135deg, rgba(28,42,58,0.95), rgba(20,27,39,0.9));
+            border:1px solid var(--teal-border); border-radius:20px;
+            padding:2rem 2.3rem; display:flex; align-items:center; gap:2rem; flex-wrap:wrap;
+            position:relative; overflow:hidden;
+        }
+        .weather-mkt::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 50% 80% at 90% 50%, rgba(62,207,207,0.05) 0%, transparent 65%); pointer-events:none; }
+        .wm-temps { display:flex; gap:0.5rem; align-items:flex-end; flex-shrink:0; }
+        .wm-side { text-align:center; }
+        .wm-big { font-family:'Amiri',serif; font-size:3.2rem; line-height:1; }
+        .wm-big.hot { color:#ff7a7a; }
+        .wm-big.cool { color:var(--teal); }
+        .wm-lbl { font-size:0.63rem; color:rgba(255,255,255,0.4); letter-spacing:1px; margin-top:0.18rem; }
+        .wm-arrow { font-size:1.3rem; color:rgba(255,255,255,0.25); padding-bottom:0.9rem; }
+        .wm-text { flex:1; min-width:220px; position:relative; z-index:1; }
+        .wm-text h3 { font-family:'Amiri',serif; font-size:1.4rem; margin-bottom:0.5rem; color:var(--teal-soft); }
+        [data-lang="en"] .wm-text h3 { font-family:'Playfair Display',serif; }
+        .wm-text p { font-size:0.78rem; color:rgba(255,255,255,0.55); line-height:1.7; }
+        .wm-forecast { display:flex; gap:0.45rem; flex-shrink:0; }
+        .wm-dc { display:flex; flex-direction:column; align-items:center; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:10px; padding:0.55rem 0.65rem; gap:0.22rem; min-width:48px; }
+        .wm-dc .dc-n { font-size:0.56rem; color:rgba(255,255,255,0.35); letter-spacing:1px; font-weight:700; }
+        .wm-dc .dc-i { font-size:1rem; }
+        .wm-dc .dc-t { font-size:0.7rem; color:var(--teal); font-weight:700; }
+
+        /* ── Commons ─── */
+        section { padding:88px 8%; }
+        .tag { display:inline-block; font-size:0.66rem; font-weight:700; letter-spacing:3px; color:var(--teal); text-transform:uppercase; margin-bottom:0.7rem; }
+        .section-title { font-family:'Amiri',serif; font-size:clamp(1.8rem,3.5vw,2.8rem); line-height:1.3; margin-bottom:0.9rem; }
+        [data-lang="en"] .section-title { font-family:'Playfair Display',serif; }
+        .section-subtitle { color:rgba(255,255,255,0.5); line-height:1.8; max-width:600px; font-size:0.88rem; }
+        .center { text-align:center; }
+        .center .section-subtitle { margin:0 auto; }
+
+        /* ── About — uses cabin-interior.png ─── */
+        .about-grid { display:grid; grid-template-columns:1fr 1fr; gap:4.5rem; align-items:center; margin-top:3.8rem; }
+        .about-visual { position:relative; }
+        .about-img-wrap { border-radius:22px; overflow:hidden; aspect-ratio:4/5; position:relative; box-shadow:0 0 40px rgba(62,207,207,0.12); }
+        .about-img-wrap img { width:100%; height:100%; object-fit:cover; }
+        .about-img-wrap::after { content:''; position:absolute; inset:0; background:linear-gradient(to top,rgba(20,27,39,0.65) 0%,transparent 55%); }
+        .about-float { position:absolute; bottom:2rem; right:-2rem; background:var(--slate); border:1px solid var(--teal-border); border-radius:14px; padding:1rem 1.4rem; backdrop-filter:blur(12px); z-index:2; box-shadow:0 0 24px rgba(62,207,207,0.15); }
+        [data-lang="en"] .about-float { right:auto; left:-2rem; }
+        .about-float .fn { font-family:'Amiri',serif; font-size:1.85rem; color:var(--teal); display:block; }
+        .about-float .fl { font-size:0.7rem; color:rgba(255,255,255,0.55); }
+        .about-features { display:flex; flex-direction:column; gap:1.3rem; margin-top:2.2rem; }
+        .feature-row { display:flex; align-items:flex-start; gap:0.9rem; }
+        .feat-icon { width:40px; height:40px; border-radius:10px; background:var(--teal-dim); border:1px solid var(--teal-border); display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; }
+        .feature-row h4 { font-size:0.86rem; font-weight:700; margin-bottom:0.16rem; }
+        .feature-row p { font-size:0.76rem; color:rgba(255,255,255,0.46); line-height:1.55; }
+
+        /* ── Locations — uses lobby.png as section bg accent ─── */
+        .locations-section { position:relative; overflow:hidden; }
+        .locations-section::before { content:''; position:absolute; inset:0; background:url('lobby.png') center/cover no-repeat; opacity:0.04; pointer-events:none; }
+        .locations-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.3rem; margin-top:3rem; position:relative; z-index:1; }
+        .loc-card { background:var(--navy); border:1px solid var(--teal-border); border-radius:18px; padding:1.7rem; overflow:hidden; transition:transform 0.3s,box-shadow 0.3s; position:relative; }
+        .loc-card::before { content:''; position:absolute; top:0; right:0; width:100px; height:100px; background:radial-gradient(circle,rgba(62,207,207,0.08) 0%,transparent 70%); }
+        .loc-card:hover { transform:translateY(-7px); box-shadow:0 12px 32px rgba(62,207,207,0.12); }
+        .loc-num { font-family:'Amiri',serif; font-size:2.7rem; color:rgba(62,207,207,0.12); line-height:1; margin-bottom:0.8rem; }
+        .loc-card h3 { font-size:0.98rem; font-weight:700; margin-bottom:0.5rem; }
+        .loc-card p { font-size:0.78rem; color:rgba(255,255,255,0.46); line-height:1.65; }
+        .loc-tag { display:inline-block; margin-top:1rem; font-size:0.65rem; font-weight:700; letter-spacing:1.5px; color:var(--teal); border:1px solid var(--teal-border); padding:0.23rem 0.75rem; border-radius:50px; }
+
+        /* ── Gallery — two real photos side by side ─── */
+        .gallery-section { padding:0 8% 88px; }
+        .gallery-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.3rem; margin-top:2rem; }
+        .gallery-card { border-radius:20px; overflow:hidden; position:relative; aspect-ratio:16/10; box-shadow:0 0 30px rgba(62,207,207,0.1); }
+        .gallery-card img { width:100%; height:100%; object-fit:cover; transition:transform 0.5s; }
+        .gallery-card:hover img { transform:scale(1.04); }
+        .gallery-card::after { content:''; position:absolute; inset:0; background:linear-gradient(to top,rgba(20,27,39,0.65) 0%,transparent 50%); }
+        .gallery-label { position:absolute; bottom:1.2rem; right:1.4rem; z-index:2; font-size:0.78rem; font-weight:700; color:var(--teal); letter-spacing:1px; }
+        [data-lang="en"] .gallery-label { right:auto; left:1.4rem; }
+
+        /* ── Services ─── */
+        .services-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(185px,1fr)); gap:1rem; margin-top:3rem; }
+        .service-card { background:var(--navy); border:1px solid var(--teal-border); border-radius:14px; padding:1.6rem 1.2rem; text-align:center; transition:transform 0.3s,box-shadow 0.3s; }
+        .service-card:hover { transform:translateY(-5px); box-shadow:0 8px 24px rgba(62,207,207,0.1); }
+        .service-emoji { font-size:1.8rem; display:block; margin-bottom:0.85rem; }
+        .service-card h4 { font-size:0.85rem; font-weight:700; margin-bottom:0.32rem; }
+        .service-card p { font-size:0.74rem; color:rgba(255,255,255,0.4); line-height:1.55; }
+
+        /* ── Sustainability ─── */
+        .sustain-section { position:relative; overflow:hidden; background:var(--navy); }
+        .sustain-section::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 60% 60% at 15% 50%,rgba(62,207,207,0.05) 0%,transparent 60%); }
+        .sustain-inner { position:relative; z-index:1; display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:center; }
+        .sustain-items { display:flex; flex-direction:column; gap:1rem; margin-top:1.7rem; }
+        .sustain-item { display:flex; align-items:center; gap:0.85rem; background:var(--glass); border:1px solid var(--glass-b); border-radius:10px; padding:0.85rem 1.1rem; }
+        .s-icon { font-size:1.2rem; }
+        .sustain-item p { font-size:0.78rem; color:rgba(255,255,255,0.58); line-height:1.5; }
+        .sustain-visual { display:grid; grid-template-columns:1fr 1fr; gap:0.85rem; }
+        .sustain-stat-card { background:var(--glass); border:1px solid var(--teal-border); border-radius:14px; padding:1.3rem; text-align:center; }
+        .sustain-stat-card:first-child { grid-column:span 2; }
+        .sustain-stat-card .big { font-family:'Amiri',serif; font-size:2.3rem; color:var(--teal); }
+        .sustain-stat-card .lbl { font-size:0.7rem; color:rgba(255,255,255,0.45); margin-top:0.25rem; }
+
+        /* ── Booking ─── */
+        .booking-section { padding:65px 8%; }
+        .booking-inner {
+            background:linear-gradient(135deg, var(--slate), var(--navy));
+            border:1px solid var(--teal-border); border-radius:24px; padding:4.5rem; text-align:center; position:relative; overflow:hidden;
+            box-shadow:0 0 60px rgba(62,207,207,0.08);
+        }
+        .booking-inner::before { content:''; position:absolute; width:360px; height:360px; border-radius:50%; background:radial-gradient(circle,rgba(62,207,207,0.06) 0%,transparent 70%); top:-80px; left:50%; transform:translateX(-50%); pointer-events:none; }
+        .booking-inner .section-title { margin-bottom:0.85rem; }
+        .booking-inner .section-subtitle { color:rgba(255,255,255,0.55); margin:0 auto 1.4rem; }
+        .booking-btns { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+        .btn-bp-large { display:inline-flex; align-items:center; gap:0.72rem; background:rgba(255,255,255,0.06); border:2px solid var(--teal-border); color:var(--white); padding:0.92rem 2rem; border-radius:50px; text-decoration:none; font-weight:700; font-size:0.9rem; transition:transform 0.25s,box-shadow 0.25s; position:relative; z-index:1; }
+        .btn-bp-large:hover { transform:translateY(-3px); box-shadow:0 12px 32px rgba(62,207,207,0.2); }
+        .bp-large-icon { width:32px; height:32px; border-radius:7px; flex-shrink:0; }
+        .pay-trust { margin-top:1.3rem; display:flex; align-items:center; justify-content:center; gap:0.65rem; flex-wrap:wrap; }
+        .pay-trust span { font-size:0.68rem; color:rgba(255,255,255,0.3); }
+        .trust-chip { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.09); border-radius:50px; padding:0.2rem 0.7rem; font-size:0.66rem; color:rgba(255,255,255,0.45); }
+
+        /* ── Footer ─── */
+        footer { background:rgba(20,27,39,0.98); border-top:1px solid var(--teal-border); padding:2.6rem 8%; display:grid; grid-template-columns:1fr 1fr 1fr; gap:2rem; align-items:start; }
+        .footer-logo-wrap { display:flex; align-items:center; gap:0.5rem; margin-bottom:0.6rem; }
+        .footer-logo-wrap img { height:30px; filter:drop-shadow(0 0 6px rgba(62,207,207,0.4)); }
+        .footer-wm { font-family:'Cairo',sans-serif; font-weight:900; font-size:1.2rem; color:var(--white); }
+        .footer-wm span { color:var(--teal); }
+        .footer-brand p { font-size:0.76rem; color:rgba(255,255,255,0.36); line-height:1.7; }
+        .footer-col h5 { font-size:0.74rem; font-weight:700; color:var(--teal); margin-bottom:0.85rem; letter-spacing:1px; }
+        .footer-col a { display:block; font-size:0.76rem; color:rgba(255,255,255,0.4); text-decoration:none; margin-bottom:0.42rem; transition:color 0.2s; }
+        .footer-col a:hover { color:var(--teal); }
+        .footer-bottom { padding:1.2rem 8%; border-top:1px solid var(--teal-border); display:flex; justify-content:space-between; align-items:center; }
+        .footer-bottom p { font-size:0.7rem; color:rgba(255,255,255,0.26); }
+
+        /* ── Animations ─── */
+        @keyframes fadeUp { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+        .reveal { opacity:0; transform:translateY(26px); transition:opacity 0.6s ease,transform 0.6s ease; }
+        .reveal.visible { opacity:1; transform:translateY(0); }
+
+        /* ── Responsive ─── */
+        @media(max-width:900px){
+            .stats-strip{grid-template-columns:repeat(2,1fr);}
+            .about-grid,.sustain-inner{grid-template-columns:1fr;}
+            .about-float{right:1rem!important;left:auto!important;}
+            .locations-grid,.gallery-grid{grid-template-columns:1fr;}
+            footer{grid-template-columns:1fr;}
+            .footer-bottom{flex-direction:column;gap:0.4rem;text-align:center;}
+            .booking-inner{padding:3rem 2rem;}
+            .weather-bar{top:56px;}
+            .wb-days{display:none;}
+            .weather-mkt{flex-direction:column;text-align:center;}
+            .wm-forecast{display:none;}
+        }
+        @media(max-width:600px){
+            .stats-strip{grid-template-columns:1fr;}
+            section{padding:52px 6%;}
+            .services-grid{grid-template-columns:repeat(2,1fr);}
+            .nav-links .hide-sm{display:none;}
+            .hero{padding:150px 20px 65px;}
+            .weather-mkt{margin:35px 6% 0;}
+            .gallery-section{padding:0 6% 55px;}
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══ NAV ═══════════════════════════════════════════════ -->
+<nav>
+    <div class="nav-logo">
+        <img src="logo.png" alt="RestHour logo">
+        <span class="nav-wordmark">Rest<span>Hour</span></span>
+    </div>
+    <div class="nav-links">
+        <a href="#about" class="hide-sm show-ar">من نحن</a>
+        <a href="#about" class="hide-sm show-en">About</a>
+        <a href="#locations" class="hide-sm show-ar">مواقعنا</a>
+        <a href="#locations" class="hide-sm show-en">Locations</a>
+        <a href="#sustainability" class="hide-sm show-ar">الاستدامة</a>
+        <a href="#sustainability" class="hide-sm show-en">Sustainability</a>
+    </div>
+    <div class="nav-right">
+        <div class="lang-toggle">
+            <button class="lang-btn active" id="btn-ar" onclick="setLang('ar')">العربية</button>
+            <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+        </div>
+        <a href="#booking" class="nav-cta">
+            <svg class="bp-mini" viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg">
+                <rect width="38" height="38" rx="7" fill="#0B2265"/>
+                <rect x="5" y="16" width="28" height="5" rx="2.5" fill="#00D4FF"/>
+                <rect x="5" y="10" width="28" height="4" rx="2" fill="#fff" opacity="0.82"/>
+                <rect x="5" y="23.5" width="17" height="4" rx="2" fill="#fff" opacity="0.48"/>
+                <circle cx="30" cy="25.5" r="4.5" fill="#00D4FF"/>
+                <path d="M28 25.5l1.8 2 3-3.5" stroke="#0B2265" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+            <span class="show-ar">احجز الآن</span>
+            <span class="show-en">Book Now</span>
+        </a>
+    </div>
+</nav>
+
+<!-- ══ WEATHER BAR ════════════════════════════════════════ -->
+<div class="weather-bar">
+    <div class="wb-left">
+        <span class="wb-icon">🌤️</span>
+        <div>
+            <div class="wb-temp">24°C</div>
+            <div class="wb-loc show-ar">المنامة، البحرين — الآن</div>
+            <div class="wb-loc show-en">Manama, Bahrain — Live</div>
+        </div>
+        <div class="wb-div"></div>
+        <div class="wb-days">
+            <div class="wb-day"><span class="dn show-ar">أرب</span><span class="dn show-en">WED</span><span class="di">🌤️</span><span class="dt">24°</span></div>
+            <div class="wb-day"><span class="dn show-ar">خمس</span><span class="dn show-en">THU</span><span class="di">🌦️</span><span class="dt">23°</span></div>
+            <div class="wb-day"><span class="dn show-ar">جمع</span><span class="dn show-en">FRI</span><span class="di">☀️</span><span class="dt">23°</span></div>
+            <div class="wb-day"><span class="dn show-ar">سبت</span><span class="dn show-en">SAT</span><span class="di">🌤️</span><span class="dt">23°</span></div>
+            <div class="wb-day"><span class="dn show-ar">أحد</span><span class="dn show-en">SUN</span><span class="di">⛅</span><span class="dt">24°</span></div>
+        </div>
+    </div>
+    <a href="#booking" class="wb-cta show-ar">❄️ كبائن مبردة — احجز الآن</a>
+    <a href="#booking" class="wb-cta show-en">❄️ Air-Cooled Cabins — Book Now</a>
+</div>
+
+<!-- ══ HERO (bg = lobby photo) ═══════════════════════════ -->
+<header class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-ring ring-1"></div>
+    <div class="hero-ring ring-2"></div>
+    <div class="hero-ring ring-3"></div>
+    <div class="hero-content">
+        <!-- Real logo, glowing -->
+        <div class="hero-logo-wrap">
+            <img src="logo.png" alt="RestHour">
+        </div>
+        <!-- Live weather pill -->
+        <div class="hero-wpill">
+            <span>🌤️</span>
+            <span class="hw-t">24°C</span>
+            <span class="hw-m show-ar">في الخارج الآن · كبائننا أبرد بـ 20 درجة ❄️</span>
+            <span class="hw-m show-en">Outside now · Our cabins are 20° cooler inside ❄️</span>
+        </div>
+        <span class="hero-badge">🇧🇭 &nbsp;<span class="show-ar">البحرين · مملكة الراحة الذكية</span><span class="show-en">Bahrain · Smart Nap Lounges</span></span>
+        <h1>
+            <span class="show-ar">أعد شحن طاقتك<br>في <span class="accent">قلب البحرين</span></span>
+            <span class="show-en">Recharge in the<br><span class="accent">Heart of Bahrain</span></span>
+        </h1>
+        <p>
+            <span class="show-ar">كبائن نوم ذكية للخصوصية والراحة وسط المطارات ومراكز التسوق. لأن كل دقيقة راحة تستحق أن تُعاش بشكل مختلف.</span>
+            <span class="show-en">Smart nap lounges for privacy and rest in airports and malls. Because every minute of rest deserves to be truly exceptional.</span>
+        </p>
+        <div class="hero-btns">
+            <a href="#booking" class="btn-primary">
+                <svg class="bp-svg" width="26" height="26" viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="38" height="38" rx="7" fill="#0B2265"/>
+                    <rect x="5" y="16" width="28" height="5" rx="2.5" fill="#00D4FF"/>
+                    <rect x="5" y="10" width="28" height="4" rx="2" fill="#fff" opacity="0.82"/>
+                    <rect x="5" y="23.5" width="17" height="4" rx="2" fill="#fff" opacity="0.48"/>
+                    <circle cx="30" cy="25.5" r="4.5" fill="#00D4FF"/>
+                    <path d="M28 25.5l1.8 2 3-3.5" stroke="#0B2265" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </svg>
+                <span class="show-ar">احجز عبر BenefitPay</span>
+                <span class="show-en">Book via BenefitPay</span>
+            </a>
+            <a href="#gallery" class="btn-ghost">
+                <span class="show-ar">شاهد كبائننا</span>
+                <span class="show-en">See Our Cabins</span>
+            </a>
+        </div>
+    </div>
+    <div class="scroll-hint">
+        <span class="show-ar">اكتشف</span><span class="show-en">scroll</span>
+        <div class="scroll-line"></div>
+    </div>
+</header>
+
+<!-- ══ STATS ══════════════════════════════════════════════ -->
+<div class="stats-strip reveal">
+    <div class="stat-item"><span class="stat-num">٣+</span><div class="stat-label show-ar">مواقع في البحرين</div><div class="stat-label show-en">Bahrain Locations</div></div>
+    <div class="stat-item"><span class="stat-num">24/7</span><div class="stat-label show-ar">متاح دائماً</div><div class="stat-label show-en">Always Open</div></div>
+    <div class="stat-item"><span class="stat-num">100%</span><div class="stat-label show-ar">خصوصية مضمونة</div><div class="stat-label show-en">Full Privacy</div></div>
+    <div class="stat-item"><span class="stat-num">9.2</span><div class="stat-label show-ar">تقييم العملاء / ١٠</div><div class="stat-label show-en">Guest Rating / 10</div></div>
+</div>
+
+<!-- ══ PAYMENT STRIP ═══════════════════════════════════════ -->
+<div class="payment-strip reveal">
+    <span class="pay-label show-ar">طرق الدفع المقبولة</span>
+    <span class="pay-label show-en">Accepted Payments</span>
+    <div class="pay-methods">
+        <div class="pay-chip primary-pay">
+            <svg width="16" height="16" viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg">
+                <rect width="38" height="38" rx="7" fill="#0B2265"/>
+                <rect x="5" y="16" width="28" height="5" rx="2.5" fill="#00D4FF"/>
+                <rect x="5" y="10" width="28" height="4" rx="2" fill="#fff" opacity="0.82"/>
+                <rect x="5" y="23.5" width="17" height="4" rx="2" fill="#fff" opacity="0.48"/>
+                <circle cx="30" cy="25.5" r="4.5" fill="#00D4FF"/>
+            </svg>
+            BenefitPay
+        </div>
+        <div class="pay-chip">💳 Visa / MC</div>
+        <div class="pay-chip">🍎 Apple Pay</div>
+        <div class="pay-chip show-ar">💵 كاش</div>
+        <div class="pay-chip show-en">💵 Cash</div>
+    </div>
+</div>
+
+<!-- ══ WEATHER MARKETING ═══════════════════════════════════ -->
+<div class="weather-mkt reveal">
+    <div class="wm-temps">
+        <div class="wm-side"><div class="wm-big hot">44°</div><div class="wm-lbl show-ar">☀️ الخارج — صيف البحرين</div><div class="wm-lbl show-en">☀️ Outside — Bahrain Summer</div></div>
+        <div class="wm-arrow">→</div>
+        <div class="wm-side"><div class="wm-big cool">20°</div><div class="wm-lbl show-ar">❄️ داخل كبائننا</div><div class="wm-lbl show-en">❄️ Inside Our Cabins</div></div>
+    </div>
+    <div class="wm-text">
+        <h3><span class="show-ar">الفرق 24 درجة — والراحة لا تُقدّر بثمن</span><span class="show-en">24° Difference — Priceless Comfort</span></h3>
+        <p><span class="show-ar">في صيف البحرين الذي يتجاوز 44°، تُصبح كبائن RestHour المُبرّدة ملاذك المثالي. تحكّم ذكي بالحرارة، هواء نقي، وخصوصية تامة.</span><span class="show-en">In Bahrain's summer heat exceeding 44°C, RestHour air-conditioned lounges are your perfect escape. Smart temperature control, purified air, and total privacy.</span></p>
+    </div>
+    <div class="wm-forecast">
+        <div class="wm-dc"><span class="dc-n show-ar">أرب</span><span class="dc-n show-en">WED</span><span class="dc-i">🌤️</span><span class="dc-t">24°C</span></div>
+        <div class="wm-dc"><span class="dc-n show-ar">خمس</span><span class="dc-n show-en">THU</span><span class="dc-i">🌦️</span><span class="dc-t">23°C</span></div>
+        <div class="wm-dc"><span class="dc-n show-ar">جمع</span><span class="dc-n show-en">FRI</span><span class="dc-i">☀️</span><span class="dc-t">23°C</span></div>
+        <div class="wm-dc"><span class="dc-n show-ar">سبت</span><span class="dc-n show-en">SAT</span><span class="dc-i">🌤️</span><span class="dc-t">23°C</span></div>
+        <div class="wm-dc"><span class="dc-n show-ar">أحد</span><span class="dc-n show-en">SUN</span><span class="dc-i">⛅</span><span class="dc-t">24°C</span></div>
+    </div>
+</div>
+
+<!-- ══ ABOUT (cabin-interior.png) ═══════════════════════════ -->
+<section id="about">
+    <div class="about-grid">
+        <div class="about-visual reveal">
+            <div class="about-img-wrap">
+                <img src="cabin-interior.png" alt="RestHour cabin interior">
+            </div>
+            <div class="about-float">
+                <span class="fn">2026</span>
+                <span class="fl show-ar">تأسست في البحرين</span>
+                <span class="fl show-en">Founded in Bahrain</span>
+            </div>
+        </div>
+        <div class="reveal">
+            <span class="tag show-ar">من نحن</span><span class="tag show-en">About Us</span>
+            <h2 class="section-title">
+                <span class="show-ar">وجهتك الذكية<br>لاستعادة التوازن</span>
+                <span class="show-en">Your Smart Destination<br>for Balance & Rest</span>
+            </h2>
+            <p class="section-subtitle">
+                <span class="show-ar">في عالم لا يتوقف عن الحركة، ولدت RestHour لتعيد تعريف مفهوم الراحة. نحن لسنا مجرد مساحة للنوم، بل تجربة متكاملة لاستعادة طاقتك في قلب مملكة البحرين.</span>
+                <span class="show-en">In a world that never stops, RestHour was born to redefine rest. We're not just a sleeping space — a complete experience to help you reclaim your energy in the heart of Bahrain.</span>
+            </p>
+            <div class="about-features">
+                <div class="feature-row"><div class="feat-icon">🔒</div><div><h4><span class="show-ar">خصوصية تامة</span><span class="show-en">Total Privacy</span></h4><p><span class="show-ar">كل كابينة مغلقة بالكامل مع قفل ذكي وعزل صوتي احترافي.</span><span class="show-en">Fully enclosed with smart lock and professional soundproofing.</span></p></div></div>
+                <div class="feature-row"><div class="feat-icon">⚡</div><div><h4><span class="show-ar">حجز فوري عبر BenefitPay</span><span class="show-en">Instant BenefitPay Booking</span></h4><p><span class="show-ar">احجز مباشرة خلال ثوانٍ. لا أوراق، لا انتظار.</span><span class="show-en">Book instantly in seconds. No paperwork, no waiting.</span></p></div></div>
+                <div class="feature-row"><div class="feat-icon">❄️</div><div><h4><span class="show-ar">تبريد ذكي دائم</span><span class="show-en">Smart Cooling, Always</span></h4><p><span class="show-ar">تحكم كامل في درجة الحرارة — ملاذك من حرارة البحرين.</span><span class="show-en">Full temperature control — your refuge from Bahrain's heat.</span></p></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══ GALLERY ════════════════════════════════════════════ -->
+<div class="gallery-section" id="gallery">
+    <div class="center reveal">
+        <span class="tag show-ar">داخل كبائننا</span><span class="tag show-en">Inside Our Lounges</span>
+        <h2 class="section-title"><span class="show-ar">تجربة من الداخل</span><span class="show-en">The Experience Inside</span></h2>
+    </div>
+    <div class="gallery-grid">
+        <div class="gallery-card reveal">
+            <img src="lobby.png" alt="RestHour lobby">
+            <div class="gallery-label show-ar">الاستقبال والكبائن</div>
+            <div class="gallery-label show-en">Reception & Pods</div>
+        </div>
+        <div class="gallery-card reveal" style="transition-delay:0.12s">
+            <img src="cabin-interior.png" alt="Cabin interior">
+            <div class="gallery-label show-ar">داخل الكابينة</div>
+            <div class="gallery-label show-en">Inside the Cabin</div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ LOCATIONS ══════════════════════════════════════════ -->
+<section id="locations" class="locations-section">
+    <div class="center reveal" style="position:relative;z-index:1;">
+        <span class="tag show-ar">مواقعنا</span><span class="tag show-en">Our Locations</span>
+        <h2 class="section-title"><span class="show-ar">تجدنا في أرقى المواقع</span><span class="show-en">Find Us at Premium Spots</span></h2>
+        <p class="section-subtitle"><span class="show-ar">اخترنا مواقعنا بعناية لتكون في متناول يدك أينما كنت في البحرين.</span><span class="show-en">Carefully selected locations wherever you are in Bahrain.</span></p>
+    </div>
+    <div class="locations-grid">
+        <div class="loc-card reveal"><div class="loc-num">01</div><h3>✈️ <span class="show-ar">مطار البحرين الدولي</span><span class="show-en">Bahrain Int'l Airport</span></h3><p><span class="show-ar">صالة المغادرة - الطابق الثاني. قيلولة مثالية قبل رحلتك أو بعد وصولك.</span><span class="show-en">Departure Hall – Level 2. Perfect nap before your flight or after arrival.</span></p><span class="loc-tag show-ar">متاح ٢٤/٧</span><span class="loc-tag show-en">Open 24/7</span></div>
+        <div class="loc-card reveal" style="transition-delay:0.1s"><div class="loc-num">02</div><h3>🛍️ <span class="show-ar">مجمع الأفنيوز</span><span class="show-en">The Avenues Mall</span></h3><p><span class="show-ar">بجانب منطقة المطاعم المطلة على البحر. استراحة ذكية بعد التسوق.</span><span class="show-en">Next to the waterfront dining area. A smart break after shopping.</span></p><span class="loc-tag show-ar">إطلالة البحر</span><span class="loc-tag show-en">Sea View</span></div>
+        <div class="loc-card reveal" style="transition-delay:0.2s"><div class="loc-num">03</div><h3>🏢 <span class="show-ar">مراسي جاليريا مول</span><span class="show-en">Marassi Galleria</span></h3><p><span class="show-ar">منطقة الأعمال - الطابق الثالث. خصوصية تامة في أرقى مولات المنامة.</span><span class="show-en">Business District – Level 3. Total privacy in Manama's finest mall.</span></p><span class="loc-tag show-ar">منطقة أعمال</span><span class="loc-tag show-en">Business Zone</span></div>
+    </div>
+</section>
+
+<!-- ══ SERVICES ═══════════════════════════════════════════ -->
+<section id="services">
+    <div class="center reveal">
+        <span class="tag show-ar">خدماتنا</span><span class="tag show-en">Our Services</span>
+        <h2 class="section-title"><span class="show-ar">كل ما تحتاجه في مكان واحد</span><span class="show-en">Everything You Need, In One Place</span></h2>
+    </div>
+    <div class="services-grid">
+        <div class="service-card reveal"><span class="service-emoji">🛏️</span><h4><span class="show-ar">نوم مريح</span><span class="show-en">Comfortable Sleep</span></h4><p><span class="show-ar">مراتب عالية الجودة وبياضات معقمة.</span><span class="show-en">Premium mattresses and sanitized linens.</span></p></div>
+        <div class="service-card reveal" style="transition-delay:0.05s"><span class="service-emoji">❄️</span><h4><span class="show-ar">تبريد ذكي</span><span class="show-en">Smart Cooling</span></h4><p><span class="show-ar">تحكم كامل في درجة الحرارة.</span><span class="show-en">Full temperature control via touchscreen.</span></p></div>
+        <div class="service-card reveal" style="transition-delay:0.1s"><span class="service-emoji">🔌</span><h4><span class="show-ar">شحن الأجهزة</span><span class="show-en">Device Charging</span></h4><p><span class="show-ar">منافذ USB وشواحن لاسلكية.</span><span class="show-en">USB ports and wireless chargers.</span></p></div>
+        <div class="service-card reveal" style="transition-delay:0.15s"><span class="service-emoji">📶</span><h4><span class="show-ar">واي فاي فائق</span><span class="show-en">Ultra-Fast WiFi</span></h4><p><span class="show-ar">اتصال عالي السرعة.</span><span class="show-en">High-speed connection always.</span></p></div>
+        <div class="service-card reveal" style="transition-delay:0.2s"><span class="service-emoji">🧴</span><h4><span class="show-ar">نظافة تامة</span><span class="show-en">Hygiene Kit</span></h4><p><span class="show-ar">أدوات نظافة وفوط معقمة.</span><span class="show-en">Personal amenities and sanitized towels.</span></p></div>
+        <div class="service-card reveal" style="transition-delay:0.25s"><span class="service-emoji">🔕</span><h4><span class="show-ar">عزل صوتي</span><span class="show-en">Sound Isolation</span></h4><p><span class="show-ar">عزل صوتي احترافي للنوم الهادئ.</span><span class="show-en">Professional soundproofing walls.</span></p></div>
+    </div>
+</section>
+
+<!-- ══ SUSTAINABILITY ════════════════════════════════════ -->
+<section id="sustainability" class="sustain-section">
+    <div class="sustain-inner">
+        <div class="reveal">
+            <span class="tag show-ar">الاستدامة</span><span class="tag show-en">Sustainability</span>
+            <h2 class="section-title"><span class="show-ar">ملتزمون بحماية<br>البيئة البحرينية</span><span class="show-en">Committed to<br>Bahrain's Environment</span></h2>
+            <p class="section-subtitle"><span class="show-ar">الراحة الحقيقية لا تكون على حساب كوكبنا.</span><span class="show-en">True comfort should never come at the planet's expense.</span></p>
+            <div class="sustain-items">
+                <div class="sustain-item"><span class="s-icon">💡</span><p><span class="show-ar">إضاءة LED ذكية توفر ٧٠٪ من استهلاك الطاقة.</span><span class="show-en">Smart LED lighting saving 70% of energy consumption.</span></p></div>
+                <div class="sustain-item"><span class="s-icon">♻️</span><p><span class="show-ar">مواد بناء معاد تدويرها بنسبة ٦٠٪.</span><span class="show-en">60% recycled materials in all our cabins.</span></p></div>
+                <div class="sustain-item"><span class="s-icon">🌿</span><p><span class="show-ar">أنظمة تعقيم خضراء بدون كيماويات ضارة.</span><span class="show-en">Chemical-free green sanitization systems.</span></p></div>
+                <div class="sustain-item"><span class="s-icon">💧</span><p><span class="show-ar">أنظمة توفير المياه تقلل الاستهلاك بنسبة ٤٠٪.</span><span class="show-en">Water-saving systems reducing consumption 40%.</span></p></div>
+            </div>
+        </div>
+        <div class="sustain-visual reveal" style="transition-delay:0.15s">
+            <div class="sustain-stat-card"><div class="big">70%</div><div class="lbl show-ar">توفير في الطاقة</div><div class="lbl show-en">Energy Saved</div></div>
+            <div class="sustain-stat-card"><div class="big">60%</div><div class="lbl show-ar">مواد معاد تدويرها</div><div class="lbl show-en">Recycled Materials</div></div>
+            <div class="sustain-stat-card"><div class="big">0</div><div class="lbl show-ar">كيماويات ضارة</div><div class="lbl show-en">Harmful Chemicals</div></div>
+        </div>
+    </div>
+</section>
+
+<!-- ══ BOOKING ════════════════════════════════════════════ -->
+<section class="booking-section" id="booking">
+    <div class="booking-inner reveal">
+        <span class="tag show-ar">احجز الآن</span><span class="tag show-en">Book Now</span>
+        <h2 class="section-title"><span class="show-ar">ابدأ رحلة راحتك اليوم</span><span class="show-en">Start Your Rest Journey Today</span></h2>
+        <p class="section-subtitle"><span class="show-ar">الحجز سهل وسريع عبر BenefitPay — الطريقة الأذكى للدفع في البحرين.</span><span class="show-en">Fast and easy booking via BenefitPay — Bahrain's smartest payment method.</span></p>
+        <div class="booking-btns">
+            <a href="#" class="btn-primary" style="font-size:0.95rem;padding:0.95rem 2.2rem;">
+                <svg class="bp-large-icon" width="30" height="30" viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="38" height="38" rx="8" fill="#0B2265"/>
+                    <rect x="5" y="16" width="28" height="5" rx="2.5" fill="#00D4FF"/>
+                    <rect x="5" y="10" width="28" height="4" rx="2" fill="#fff" opacity="0.82"/>
+                    <rect x="5" y="23.5" width="17" height="4" rx="2" fill="#fff" opacity="0.48"/>
+                    <circle cx="30" cy="25.5" r="4.5" fill="#00D4FF"/>
+                    <path d="M28 25.5l1.8 2 3-3.5" stroke="#0B2265" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </svg>
+                <span class="show-ar">احجز الآن عبر BenefitPay</span>
+                <span class="show-en">Book Now via BenefitPay</span>
+            </a>
+            <a href="#" class="btn-ghost" style="padding:0.95rem 2rem;position:relative;z-index:1;">
+                <span class="show-ar">📱 تحميل التطبيق</span>
+                <span class="show-en">📱 Download App</span>
+            </a>
+        </div>
+        <div class="pay-trust">
+            <span class="show-ar">ندعم أيضاً:</span><span class="show-en">Also accepted:</span>
+            <span class="trust-chip">Visa</span>
+            <span class="trust-chip">Mastercard</span>
+            <span class="trust-chip">Apple Pay</span>
+            <span class="trust-chip show-ar">دفع نقدي</span>
+            <span class="trust-chip show-en">Cash</span>
+        </div>
+    </div>
+</section>
+
+<!-- ══ FOOTER ══════════════════════════════════════════════ -->
+<footer>
+    <div class="footer-brand">
+        <div class="footer-logo-wrap">
+            <img src="logo.png" alt="RestHour">
+            <span class="footer-wm">Rest<span>Hour</span></span>
+        </div>
+        <p><span class="show-ar">وجهتك الذكية للراحة في مملكة البحرين.<br>مصممة بفخر لدعم رؤية البحرين المستقبلية.</span><span class="show-en">Your smart rest destination in Bahrain.<br>Proudly supporting Bahrain's future vision.</span></p>
+    </div>
+    <div class="footer-col">
+        <h5><span class="show-ar">روابط سريعة</span><span class="show-en">Quick Links</span></h5>
+        <a href="#about"><span class="show-ar">من نحن</span><span class="show-en">About</span></a>
+        <a href="#locations"><span class="show-ar">مواقعنا</span><span class="show-en">Locations</span></a>
+        <a href="#services"><span class="show-ar">خدماتنا</span><span class="show-en">Services</span></a>
+        <a href="#sustainability"><span class="show-ar">الاستدامة</span><span class="show-en">Sustainability</span></a>
+    </div>
+    <div class="footer-col">
+        <h5><span class="show-ar">تواصل معنا</span><span class="show-en">Contact Us</span></h5>
+        <a href="#">info@resthour.bh</a>
+        <a href="#">+973 1700 0000</a>
+        <a href="#"><span class="show-ar">المنامة، مملكة البحرين</span><span class="show-en">Manama, Kingdom of Bahrain</span></a>
+    </div>
+</footer>
+<div class="footer-bottom">
+    <p>© 2026 RestHour Bahrain — <span class="show-ar">جميع الحقوق محفوظة</span><span class="show-en">All Rights Reserved</span></p>
+    <p style="color:rgba(255,255,255,0.16);font-size:0.66rem;"><span class="show-ar">Smart Nap Lounges · Bahrain</span></p>
+</div>
+
+<script>
+    function setLang(lang) {
+        const h = document.documentElement;
+        h.setAttribute('data-lang', lang);
+        h.setAttribute('lang', lang);
+        h.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+        document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+        document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    }
+    const ro = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); ro.unobserve(e.target); } });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+    const secs = document.querySelectorAll('section[id]');
+    const nls = document.querySelectorAll('.nav-links a');
+    window.addEventListener('scroll', () => {
+        let cur = '';
+        secs.forEach(s => { if (window.scrollY >= s.offsetTop - 140) cur = s.id; });
+        nls.forEach(a => { a.style.color = a.getAttribute('href') === '#' + cur ? 'var(--teal)' : 'rgba(255,255,255,0.65)'; });
+    });
+</script>
+</body>
+</html>
